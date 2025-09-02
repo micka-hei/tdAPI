@@ -1,0 +1,64 @@
+openapi: 3.0.0
+info:
+  title: Product Search API
+  version: 1.0.0
+paths:
+  /products:
+    get:
+      summary: Recherche des produits
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/q'
+      responses:
+        '200':
+          description: Liste des produits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+              examples:
+                multiple_products:
+                  value:
+                    - name: Laptop
+                      expiration_datetime: '2025-12-31T23:59:59Z'
+                      price: 999.99
+                    - name: Smartphone
+                      expiration_datetime: '2024-06-30T23:59:59Z'
+                      price: 499.99
+                empty_list:
+                  value: []
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Laptop
+        expiration_datetime:
+          type: string
+          format: date-time
+          example: '2025-12-31T23:59:59Z'
+        price:
+          type: number
+          format: float
+          example: 999.99
+
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        example: 10
+    q:
+      name: q
+      in: query
+      required: false
+      schema:
+        type: string
+        example: laptop

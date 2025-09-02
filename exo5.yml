@@ -1,0 +1,156 @@
+openapi: 3.0.0
+info:
+  title: E-commerce API
+  version: 1.0.0
+paths:
+  /products:
+    get:
+      tags:
+        - Products
+      summary: Recherche des produits
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/q'
+      responses:
+        '200':
+          description: Liste des produits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: Liste paginée des commandes
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+      responses:
+        '200':
+          description: Liste des commandes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+              examples:
+                orders_example:
+                  value:
+                    - identifier: 1
+                      customer_name: John Doe
+                      creation_datetime: '2024-01-15T10:30:00Z'
+                      total_amount: 1499.98
+                    - identifier: 2
+                      customer_name: Jane Smith
+                      creation_datetime: '2024-01-16T14:45:00Z'
+                      total_amount: 299.99
+
+    post:
+      tags:
+        - Orders
+      summary: Créer une commande
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+            examples:
+              order_creation:
+                value:
+                  customer_name: John Doe
+                  total_amount: 1499.98
+      responses:
+        '201':
+          description: Commande créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        name:
+          type: string
+        expiration_datetime:
+          type: string
+          format: date-time
+        price:
+          type: number
+          format: float
+
+    Order:
+      type: object
+      properties:
+        identifier:
+          type: integer
+          example: 1
+        customer_name:
+          type: string
+          example: John Doe
+        creation_datetime:
+          type: string
+          format: date-time
+          example: '2024-01-15T10:30:00Z'
+        total_amount:
+          type: number
+          format: float
+          example: 1499.98
+
+    OrderCreate:
+      type: object
+      properties:
+        customer_name:
+          type: string
+          example: John Doe
+        total_amount:
+          type: number
+          format: float
+          example: 1499.98
+
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        example: 10
+    q:
+      name: q
+      in: query
+      required: false
+      schema:
+        type: string
+        example: laptop
+    page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 1
+        example: 1
+    size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 20
+        example: 20
+
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
